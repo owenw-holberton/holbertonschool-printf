@@ -2,9 +2,11 @@
 #include <unistd.h>
 #include <stdarg.h>
 
-/**
-* base code for printf
-*/
+int write_count(const char *arg_ptr)
+{
+	write(1, arg_ptr, 1);
+	return(1);
+}
 
 int _printf(const char *format, ...)
 {
@@ -34,56 +36,55 @@ int _printf(const char *format, ...)
 		{
 			next_char = format[i+1];
 			switch (next_char) {
+				case '%':
+						total_print = total_print + write_count("%");
+						break;
 				case 's':
-					s_arg = va_arg(args, char *);
-					/* iterate through string */
-					while (s_arg[j] != '\0')
-					{
-						write(1, &s_arg[j], 1);
-						total_print++;
-						j++;
-					}
+						s_arg = va_arg(args, char *);
+						while (s_arg[j] != '\0')
+						{
+							total_print = total_print + write_count(&s_arg[j]);
+							j++;
+						}
 					break;
 				case 'c':
-					c_arg = va_arg(args, int);
-					total_print++;
-					write(1, &c_arg, 1);
-					break;
+						c_arg = va_arg(args, int);
+						total_print = total_print + write_count(&c_arg);
+						break;
 				case 'd':
-					d_arg = va_arg(args, int);
-					if (d_arg == 0)
-					{
-						write(1, "0", 1);
-						total_print++;
-					}
-					if (d_arg < 0)
-					{
-						write(1, "-", 1);
-						d_arg = -d_arg;
-					}
-					while (d_arg > 0)
-					{
-						buffer[j] = d_arg % 10 + '0';
-						d_arg = d_arg / 10;
-						j++;
-					}
-					j--;
-					while (j >= 0)
-					{
-						write(1, &buffer[j], 1);
-						total_print++;
+						d_arg = va_arg(args, int);
+						if (d_arg == 0)
+						{
+							write(1, "0", 1);
+							total_print++;
+						}
+						if (d_arg < 0)
+						{
+							write(1, "-", 1);
+							d_arg = -d_arg;
+						}
+						while (d_arg > 0)
+						{
+							buffer[j] = d_arg % 10 + '0';
+							d_arg = d_arg / 10;
+							j++;
+						}
 						j--;
-					}
-					break;
-			}
+						while (j >= 0)
+						{
+							write(1, &buffer[j], 1);
+							total_print++;
+							j--;
+						}
+						break;
+				}	
 			/* reset j */
 			j = 0;
 			i = i + 2; /* specifer has 2 char; %<type> */
 		}
 		else
 		{
-			write(1, &format[i], 1);
-			total_print++;
+			total_print = total_print + write_count(&format[i]);
 			i = i + 1;
 		}
 	}
