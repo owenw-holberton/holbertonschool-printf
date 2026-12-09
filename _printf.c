@@ -1,16 +1,35 @@
-#include <stdio.h>
 #include <unistd.h>
 #include <stdarg.h>
+#include "main.h"
 
 /**
-* base code for printf
-*/
+ * print_string - writes a string to stdout
+ * @s: the string to write
+ *
+ * Return: the number of characters printed
+ */
+int print_string(char *s)
+{
+	int j;
 
+	j = 0;
+	while (s[j] != '\0')
+	{
+		write(1, &s[j], 1);
+		j++;
+	}
+	return (j);
+}
+
+/**
+ * _printf - produces output according to a format
+ * @format: the format string, handles %c and %s
+ *
+ * Return: the number of characters printed
+ */
 int _printf(const char *format, ...)
 {
-	int i; // index to iterate through the input
-	int j; // index for iterating string
-	// different data for specifier
+	int i;
 	char c;
 	char *s;
 	va_list args;
@@ -18,39 +37,27 @@ int _printf(const char *format, ...)
 	int total_print;
 
 	i = 0;
-	j = 0;
 	total_print = 0;
-
-	// go through arguments
 	va_start(args, format);
-	
-	// iterate through the input
-	while(format[i])
+
+	while (format[i])
 	{
-		// run into specifier prefix
 		if (format[i] == '%')
 		{
-			next_char = format[i+1];
-			switch (next_char) {
-				case 's':
-					s = va_arg(args, char *);
-					// iterate through string
-					while (s[j] != '\0')
-					{
-						write(1, &s[j], 1);
-						total_print++;
-						j++;
-					}
-					break;
-				case 'c':
-					c = va_arg(args, int);
-					total_print++;
-					write(1, &c, 1);
-					break;
+			next_char = format[i + 1];
+			switch (next_char)
+			{
+			case 's':
+				s = va_arg(args, char *);
+				total_print += print_string(s);
+				break;
+			case 'c':
+				c = va_arg(args, int);
+				write(1, &c, 1);
+				total_print++;
+				break;
 			}
-			// reset j
-			j = 0;
-			i = i + 2; // specifer has 2 char; %<type>
+			i = i + 2;
 		}
 		else
 		{
@@ -60,5 +67,5 @@ int _printf(const char *format, ...)
 		}
 	}
 	va_end(args);
-	return total_print;
+	return (total_print);
 }
