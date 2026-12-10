@@ -3,22 +3,39 @@
 #include "main.h"
 
 /**
- * print_string - writes a string to stdout
- * @s: the string to write
+ * spec_handler - based on the specifier, call the specifier's corresponding
+ * helper function
  *
- * Return: the number of characters printed
+ * @spec: the specifier (one char)
+ * @args: argument list
+ *
+ * Return: number of character printed, or -1 on error
  */
-int print_string(char *s)
+int spec_handler(char spec, va_list *args)
 {
-	int j;
+	int printed;
+	char *s;
+	char c;
 
-	j = 0;
-	while (s[j] != '\0')
+	printed = 0;
+
+	switch (spec)
 	{
-		write(1, &s[j], 1);
-		j++;
+		case 's':
+			s = va_arg(*args, char *);
+			printed += print_string(s);
+			break;
+		case 'c':
+			c = va_arg(*args, int);
+			printed += print_char(c);
+			break;
+		case '%':
+			printed = print_percent(spec);
+			break;
+		default:
+			return -1;
 	}
-	return (j);
+	return printed;
 }
 
 /**
@@ -30,41 +47,36 @@ int print_string(char *s)
 int _printf(const char *format, ...)
 {
 	int i;
-	char c;
-	char *s;
 	va_list args;
 	char next_char;
 	int total_print;
+	int rslt;
 
 	i = 0;
 	total_print = 0;
+	rslt = 0;
+
 	va_start(args, format);
 
-	while (format[i])
+	if (format == NULL)
+		return (-1);
+
+	while (format[i] != '\0')
 	{
 		if (format[i] == '%')
-		{
+		{	
 			next_char = format[i + 1];
-			switch (next_char)
+			rslt = spec_handler(next_char, &args);
+			if (rslt == -1)
 			{
-			case 's':
-				s = va_arg(args, char *);
-				total_print += print_string(s);
 				break;
-			case 'c':
-				c = va_arg(args, int);
-				write(1, &c, 1);
-				total_print++;
-				break;
-			}
-			i = i + 2;
+			} 
+			total_print += rslt;
+			i += 2;
 		}
-		else
-		{
-			write(1, &format[i], 1);
-			total_print++;
-			i = i + 1;
-		}
+		write(1, &format[i], 1);
+		total_print++;
+		i++;
 	}
 	va_end(args);
 	return (total_print);
