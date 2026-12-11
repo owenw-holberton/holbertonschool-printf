@@ -1,6 +1,7 @@
 #include <unistd.h>
 /**
- * print_integer - prints positive or negative integers
+ * print_integer - prints positive or negative integers and
+ * handles bothe signed and decimal integers
  * 
  * @d: integer to write
  * 

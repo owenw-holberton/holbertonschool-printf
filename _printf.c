@@ -17,6 +17,7 @@ int spec_handler(char spec, va_list *args)
 	char *s;
 	char c;
 	int d;
+	int i;
 
 	printed = 0;
 
@@ -36,6 +37,10 @@ int spec_handler(char spec, va_list *args)
 		case 'd':
 			d = va_arg(*args, int);
 			printed = print_integer(d);
+			break;
+		case 'i':
+			i = va_arg(*args, int);
+			printed = print_integer(i);
 			break;
 		default:
 			return -1;
