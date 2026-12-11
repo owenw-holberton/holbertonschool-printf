@@ -1,93 +1,88 @@
-#include <stdio.h>
 #include <unistd.h>
 #include <stdarg.h>
+#include "main.h"
 
-int write_count(const char *arg_ptr)
+/**
+ * spec_handler - based on the specifier, call the specifier's corresponding
+ * helper function
+ *
+ * @spec: the specifier (one char)
+ * @args: argument list
+ *
+ * Return: number of character printed, or -1 on error
+ */
+int spec_handler(char spec, va_list *args)
 {
-	write(1, arg_ptr, 1);
-	return(1);
+	int printed;
+	char *s;
+	char c;
+	int d;
+
+	printed = 0;
+
+	switch (spec)
+	{
+		case 's':
+			s = va_arg(*args, char *);
+			printed += print_string(s);
+			break;
+		case 'c':
+			c = va_arg(*args, int);
+			printed += print_char(c);
+			break;
+		case '%':
+			printed = print_percent(spec);
+			break;
+		case 'd':
+			d = va_arg(*args, int);
+			printed = print_integer(d);
+			break;
+		default:
+			return -1;
+	}
+	return printed;
 }
 
+/**
+ * _printf - produces output according to a format
+ * @format: the format string, handles %c and %s
+ *
+ * Return: the number of characters printed
+ */
 int _printf(const char *format, ...)
 {
-	int i; /* index to iterate through the input */
-	int j; /* index for iterating string */
-	/* different data for specifier */
-	char c_arg;
-	char *s_arg;
-	char buffer[20];
-	int d_arg;
+	int i;
 	va_list args;
 	char next_char;
 	int total_print;
+	int rslt;
 
 	i = 0;
-	j = 0;
 	total_print = 0;
+	rslt = 0;
 
-	/* go through arguments */
 	va_start(args, format);
-	
-	/* iterate through the input */
-	while(format[i])
+
+	if (format == NULL)
+		return (-1);
+
+	while (format[i] != '\0')
 	{
-		/* run into specifier prefix */
 		if (format[i] == '%')
-		{
-			next_char = format[i+1];
-			switch (next_char) {
-				case '%':
-						total_print = total_print + write_count("%");
-						break;
-				case 's':
-						s_arg = va_arg(args, char *);
-						while (s_arg[j] != '\0')
-						{
-							total_print = total_print + write_count(&s_arg[j]);
-							j++;
-						}
-					break;
-				case 'c':
-						c_arg = va_arg(args, int);
-						total_print = total_print + write_count(&c_arg);
-						break;
-				case 'd':
-						d_arg = va_arg(args, int);
-						if (d_arg == 0)
-						{
-							write(1, "0", 1);
-							total_print++;
-						}
-						if (d_arg < 0)
-						{
-							write(1, "-", 1);
-							d_arg = -d_arg;
-						}
-						while (d_arg > 0)
-						{
-							buffer[j] = d_arg % 10 + '0';
-							d_arg = d_arg / 10;
-							j++;
-						}
-						j--;
-						while (j >= 0)
-						{
-							write(1, &buffer[j], 1);
-							total_print++;
-							j--;
-						}
-						break;
-				}	
-			/* reset j */
-			j = 0;
-			i = i + 2; /* specifer has 2 char; %<type> */
+		{	
+			next_char = format[i + 1];
+			rslt = spec_handler(next_char, &args);
+			if (rslt == -1)
+			{
+				break;
+			} 
+			total_print += rslt;
+			i += 2;
 		}
-		else
-		{
-			total_print = total_print + write_count(&format[i]);
-			i = i + 1;
-		}
+		write(1, &format[i], 1);
+		total_print++;
+		i++;
 	}
 	va_end(args);
-	return total_print;
+	return (total_print);
 }
