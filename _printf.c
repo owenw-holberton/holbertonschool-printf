@@ -36,11 +36,11 @@ int spec_handler(char spec, va_list *args)
 			break;
 		case 'd':
 			d = va_arg(*args, int);
-			printed = print_integer(d);
+			printed += print_integer(d);
 			break;
 		case 'i':
 			i = va_arg(*args, int);
-			printed = print_integer(i);
+			printed += print_integer(i);
 			break;
 		default:
 			return -1;
@@ -76,13 +76,23 @@ int _printf(const char *format, ...)
 		if (format[i] == '%')
 		{	
 			next_char = format[i + 1];
-			rslt = spec_handler(next_char, &args);
-			if (rslt == -1)
+			if (next_char != 'd' && next_char != 'c' && next_char != 'i' && next_char != 's' && next_char != '%')
 			{
-				break;
-			} 
-			total_print += rslt;
-			i += 2;
+				write(1, "%", 1);
+				write(1, &format[i + 1], 1);
+				total_print++;
+				i += 2;
+			}
+			else
+			{
+				rslt = spec_handler(next_char, &args);
+				if (rslt == -1)
+				{
+					break;
+				} 
+				total_print += rslt;
+				i += 2;
+			}
 		}
 		write(1, &format[i], 1);
 		total_print++;
