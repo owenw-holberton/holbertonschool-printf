@@ -17,7 +17,7 @@ int print_string(char *s)
 	i = 0;
 	printed = 0;
 	rslt = 0;
-	
+
 	if (s == NULL)
 	{
 		s = "(null)";
@@ -65,17 +65,18 @@ int print_char(char c)
 /**
  * print_percent - print a percent sign
  *
- * @percent: the percent character to write
- *
  * Return: 1 on success, -1 on error
  */
-int print_percent(char percent)
+int print_percent(void)
 {
 	int rslt;
+	char percent;
+
+	percent = '%';
 
 	rslt = 0;
 	rslt = write(1, &percent, 1);
-	if (rslt == 1 && percent == '%')
+	if (rslt == 1)
 	{
 		return (1);
 	}
