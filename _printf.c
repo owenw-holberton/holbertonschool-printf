@@ -32,9 +32,11 @@ int spec_handler(char spec, va_list *args)
 		case '%':
 			printed = print_percent();
 			break;
+		case '\0':
+			return (-1);
 		default:
-			printed = print_percent();
-			printed = print_char(spec);
+			printed += print_percent();
+			printed += print_char(spec);
 			break;
 	}
 	return (printed);
@@ -48,15 +50,10 @@ int spec_handler(char spec, va_list *args)
  */
 int _printf(const char *format, ...)
 {
-	int i;
+	int i = 0;
 	va_list args;
-	char next_char;
-	int total_print;
-	int rslt;
-
-	i = 0;
-	total_print = 0;
-	rslt = 0;
+	int total_print = 0;
+	int rslt = 0;
 
 	va_start(args, format);
 
@@ -67,8 +64,11 @@ int _printf(const char *format, ...)
 	{
 		if (format[i] == '%')
 		{
-			next_char = format[i + 1];
-			rslt = spec_handler(next_char, &args);
+			rslt = spec_handler(format[i + 1], &args);
+			if (rslt == -1)
+			{
+				return (-1);
+			}
 			total_print += rslt;
 			i += 2;
 		}
