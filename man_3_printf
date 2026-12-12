@@ -1,0 +1,38 @@
+_PRINTF(3)
+
+NAME
+    _printf - prints text to the screen using a format string
+
+HOW TO USE IT
+    #include "main.h"
+
+    int _printf(const char *format, ...);
+
+WHAT IT DOES
+    _printf works like the real printf, but simpler. You give it a string.
+    It prints the string to the screen. Whenever it sees a % followed by a
+    letter, it swaps that spot for one of the extra values you gave it.
+
+WHAT YOU CAN USE AFTER THE %
+    %c   prints one character
+    %s   prints a string (words)
+    %d   prints a whole number
+    %i   prints a whole number (same as %d)
+    %%   prints a single % sign
+
+    Anything else (like %z) just prints as-is: %z
+
+WHAT IT GIVES BACK
+    The number of characters it printed.
+    If something goes wrong, it gives back -1.
+
+EXAMPLES
+    _printf("Hello, %s!\n", "world");
+    Output: Hello, world!
+
+    _printf("Letter: %c, Number: %d, Percent: %%\n", 'A', 42);
+    Output: Letter: A, Number: 42, Percent: %
+
+THINGS IT CANNOT DO
+    No flags, widths, or other fancy options. Only the five above.
+

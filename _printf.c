@@ -14,22 +14,20 @@
 int spec_handler(char spec, va_list *args)
 {
 	int printed;
-	char *s;
-	char c;
 
 	printed = 0;
 
 	switch (spec)
 	{
 		case 's':
-			s = va_arg(*args, char *);
-			printed += print_string(s);
+			printed += print_string(va_arg(*args, char *));
 			break;
 		case 'c':
-			c = va_arg(*args, int);
-			printed += print_char(c);
+			printed += print_char(va_arg(*args, int));
 			break;
 		case 'd':
+			printed += print_int(va_arg(*args, int));
+			break;
 		case 'i':
 			printed += print_int(va_arg(*args, int));
 			break;
