@@ -29,6 +29,10 @@ int spec_handler(char spec, va_list *args)
 			c = va_arg(*args, int);
 			printed += print_char(c);
 			break;
+		case 'd':
+		case 'i':
+			printed += print_int(va_arg(*args, int));
+			break;
 		case '%':
 			printed = print_percent();
 			break;
